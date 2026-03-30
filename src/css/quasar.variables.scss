@@ -1,25 +1,46 @@
-// Quasar SCSS (& Sass) Variables
+// Quasar SCSS Variables
 // --------------------------------------------------
-// To customize the look and feel of this app, you can override
-// the Sass/SCSS variables found in Quasar's source Sass/SCSS files.
+// Baseado na imagem do bolo "Emerald Gold Confiserie"
 
-// Check documentation for full list of Quasar variables
+// --- PALETA PRINCIPAL (Inspirada no Bolo) ---
 
-// Your own variables (that are declared here) and Quasar's own
-// ones will be available out of the box in your .vue/.scss/.sass files
+// O Verde Esmeralda profundo e rico da cobertura
+$primary   : #043927; // Emerald Green (Cobertura principal)
 
-// It's highly recommended to change the default colors
-// to match your app's branding.
-// Tip: Use the "Theme Builder" on Quasar's documentation website.
+// O Dourado luxuoso e quente da pérola e dos detalhes
+$secondary : #d4af37; // Metallic Gold (Pérola e Brilho)
 
-$primary: #1976d2;
-$secondary: #26a69a;
-$accent: #9c27b0;
+// Um verde esmeralda ligeiramente mais claro para variações e hovers
+$accent    : #0a5c40; // Emerald Medium (Variações de destaque)
 
-$dark: #1d1d1d;
-$dark-page: #121212;
 
-$positive: #21ba45;
-$negative: #c10015;
-$info: #31ccec;
-$warning: #f2c037;
+// --- CORES DE ESTADO SISTÊMICO (Ajustadas para Harmonia) ---
+
+// Mantemos o positivo como um verde vibrante, mas que harmonize com o esmeralda
+$positive  : #21ba45; 
+
+// Um laranja suave que combine com o dourado para alertas
+$warning   : #f2c037; 
+
+// Vermelho padrão para erros
+$negative  : #c10015; 
+
+// Info como um azul acinzentado suave
+$info      : #31ccec; 
+
+
+// --- CORES DE FUNDO E TEXTO (Essenciais para o Look Gourmet) ---
+
+// Um branco "sujo" ou creme muito claro para o fundo, inspirado na bandeja
+$light     : #faf8f5; // Off-White/Cream (Fundo da página)
+
+// O cinza escuro padrão para texto, mas com um toque quente
+$dark      : #1d1d1d; // Quase Preto (Texto principal)
+
+
+// --- VARIÁVEIS EXTRAS PARA USO NO SEU CSS (Opcional) ---
+// Você pode usar estas variáveis no seu style scoped
+
+$emerald-dark: #02261a; // Para rodapés ou fundos de seções de destaque
+$text-on-emerald: #ffffff; // Branco puro para texto sobre o verde primário
+$text-on-gold: #000000; // Preto puro para texto sobre o dourado secundário
