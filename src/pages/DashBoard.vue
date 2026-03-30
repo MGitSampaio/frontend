@@ -39,6 +39,7 @@
       row-key="produto"
       flat bordered
       class="shadow-2"
+      :rows-per-page-options="[12]"
     >
       <template v-slot:body-cell-margem="props">
         <q-td :props="props">

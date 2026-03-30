@@ -61,6 +61,7 @@
           :columns="columns"
           row-key="id"
           flat bordered
+          :rows-per-page-options="[10]"
           no-data-label="Selecione um produto para ver os ingredientes"
         >
           <template v-slot:body-cell-acoes="props">

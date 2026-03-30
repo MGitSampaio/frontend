@@ -12,6 +12,7 @@
       row-key="id"
       flat bordered
       :loading="loading"
+      :rows-per-page-options="[15]"
     >
       <template v-slot:body-cell-preco="props">
         <q-td :props="props">
