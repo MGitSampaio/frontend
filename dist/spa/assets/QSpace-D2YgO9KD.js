@@ -1,0 +1,1 @@
+import{N as e,h as t}from"./key-composition-DmUOzL0z.js";var n=t({name:`QSpace`,setup(){let t=e(`div`,{class:`q-space`});return()=>t}});export{n as t};
