@@ -13,13 +13,6 @@
     <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
 <q-list>
 
-  <q-item clickable v-ripple to="/" active-class="text-gold">
-    <q-item-section avatar>
-      <q-icon name="home" color="primary" />
-    </q-item-section>
-    <q-item-section>Home</q-item-section>
-  </q-item>
-
   <q-item clickable v-ripple to="/dashboard" active-class="text-gold">
     <q-item-section avatar>
       <q-icon name="analytics" color="primary" />

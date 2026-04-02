@@ -37,7 +37,8 @@
       :rows="produtos"
       :columns="columns"
       row-key="produto"
-      flat bordered
+      flat
+      bordered
       class="shadow-2"
       :rows-per-page-options="[12]"
     >
@@ -50,7 +51,11 @@
             class="rounded-borders"
           >
             <div class="absolute-full flex flex-center">
-              <q-badge color="white" :text-color="props.value > 50 ? 'positive' : 'warning'" :label="props.value + '%'" />
+              <q-badge
+                color="white"
+                :text-color="props.value > 50 ? 'positive' : 'warning'"
+                :label="props.value + '%'"
+              />
             </div>
           </q-linear-progress>
         </q-td>
@@ -61,16 +66,32 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { api } from 'boot/axios'
+import { supabase } from 'boot/supabase'
 
 const produtos = ref([])
 
 const columns = [
   { name: 'produto', label: 'Produto', field: 'produto', align: 'left', sortable: true },
-  { name: 'venda', label: 'Preço Venda', field: 'preco_venda', format: v => `R$ ${v.toFixed(2)}` },
-  { name: 'custo', label: 'Custo Insumos', field: 'custo_total', format: v => `R$ ${v.toFixed(2)}` },
-  { name: 'lucro', label: 'Lucro Real', field: 'lucro_bruto', format: v => `R$ ${v.toFixed(2)}` },
-  { name: 'margem', label: 'Margem %', field: 'margem_porcentagem', align: 'center', sortable: true }
+  {
+    name: 'venda',
+    label: 'Preço Venda',
+    field: 'preco_venda',
+    format: (v) => `R$ ${v.toFixed(2)}`,
+  },
+  {
+    name: 'custo',
+    label: 'Custo Insumos',
+    field: 'custo_total',
+    format: (v) => `R$ ${v.toFixed(2)}`,
+  },
+  { name: 'lucro', label: 'Lucro Real', field: 'lucro_bruto', format: (v) => `R$ ${v.toFixed(2)}` },
+  {
+    name: 'margem',
+    label: 'Margem %',
+    field: 'margem_porcentagem',
+    align: 'center',
+    sortable: true,
+  },
 ]
 
 // Lógica para os Cards
@@ -87,14 +108,44 @@ const mediaCusto = computed(() => {
 })
 
 onMounted(async () => {
-  const { data } = await api.get('/lucratividade')
-  produtos.value = data
+  const { data: prods } = await supabase.from('produtos').select('*')
+  const { data: ings } = await supabase
+    .from('ingredientes')
+    .select('produto_id, quantidade, insumo:insumos(preco)')
+
+  if (!prods) return
+
+  produtos.value = prods.map((p) => {
+    const custoTotal = (ings || [])
+      .filter((i) => i.produto_id === p.id)
+      .reduce((acc, curr) => acc + curr.quantidade * (curr.insumo?.preco || 0), 0)
+
+    const precoVenda = p.preco_venda || 0
+    const lucroBruto = precoVenda - custoTotal
+    const margem = precoVenda > 0 ? (lucroBruto / precoVenda) * 100 : 0
+
+    return {
+      produto: p.nome,
+      preco_venda: precoVenda,
+      custo_total: custoTotal,
+      lucro_bruto: lucroBruto,
+      margem_porcentagem: Math.round(margem),
+    }
+  })
 })
 </script>
 
 <style lang="scss" scoped>
-.bg-emerald { background: #043927; }
-.text-gold { color: #d4af37; }
-.color-emerald { color: #043927; }
-.border-gold { border-top: 4px solid #d4af37; }
+.bg-emerald {
+  background: #5e6048;
+}
+.text-gold {
+  color: #b5bea6;
+}
+.color-emerald {
+  color: #043927;
+}
+.border-gold {
+  border-top: 4px solid #b5bea6;
+}
 </style>

@@ -60,13 +60,21 @@
           :rows="ingredientesDaReceita"
           :columns="columns"
           row-key="id"
-          flat bordered
+          flat
+          bordered
           :rows-per-page-options="[10]"
           no-data-label="Selecione um produto para ver os ingredientes"
         >
           <template v-slot:body-cell-acoes="props">
             <q-td :props="props">
-              <q-btn flat round color="negative" icon="delete" size="sm" @click="removerIngrediente(props.row.id)" />
+              <q-btn
+                flat
+                round
+                color="negative"
+                icon="delete"
+                size="sm"
+                @click="removerIngrediente(props.row.id)"
+              />
             </q-td>
           </template>
         </q-table>
@@ -77,7 +85,7 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { api } from 'boot/axios'
+import { supabase } from 'boot/supabase'
 import { useQuasar } from 'quasar'
 
 const $q = useQuasar()
@@ -94,30 +102,45 @@ const columns = [
   { name: 'insumo', label: 'Ingrediente', field: 'insumo_nome', align: 'left' },
   { name: 'quantidade', label: 'Qtd', field: 'quantidade', align: 'center' },
   { name: 'unidade', label: 'Unid.', field: 'unidade_medida', align: 'left' },
-  { name: 'acoes', label: 'Ações', align: 'center' }
+  { name: 'acoes', label: 'Ações', align: 'center' },
 ]
 
 // Computed para mostrar a unidade de medida do insumo selecionado
 const unidadeMedidaSelecionada = computed(() => {
-  const insumo = insumosOptions.value.find(i => i.id === novoIngrediente.value.insumo_id)
-  return insumo ? insumo.unidade_medida : ''
+  const insumo = insumosOptions.value.find((i) => i.id === novoIngrediente.value.insumo_id)
+  return insumo ? insumo.medida : ''
 })
 
 // Carregar listas iniciais
 const init = async () => {
-  const [resP, resI] = await Promise.all([
-    api.get('/produtos'),
-    api.get('/insumos')
-  ])
-  produtosOptions.value = resP.data
-  insumosOptions.value = resI.data
+  const { data: prods } = await supabase.from('produtos').select('*')
+  const { data: insu } = await supabase.from('insumos').select('*')
+  produtosOptions.value = prods || []
+  insumosOptions.value = insu || []
 }
 
 // Buscar ingredientes de um produto específico
 const carregarIngredientesDaReceita = async () => {
   if (!produtoSelecionado.value) return
-  const { data } = await api.get(`/ingredientes/${produtoSelecionado.value.id}`)
-  ingredientesDaReceita.value = data
+  const { data, error } = await supabase
+    .from('receitas')
+    .select(
+      `
+      id,
+      quantidade,
+      insumo:insumos (nome, medida)
+    `,
+    )
+    .eq('produto_id', produtoSelecionado.value.id)
+
+  if (error) return
+
+  ingredientesDaReceita.value = data.map((item) => ({
+    id: item.id,
+    insumo_nome: item.insumo.nome,
+    quantidade: item.quantidade,
+    unidade_medida: item.insumo.medida,
+  }))
 }
 
 const adicionarIngrediente = async () => {
@@ -125,14 +148,24 @@ const adicionarIngrediente = async () => {
     const payload = {
       produto_id: produtoSelecionado.value.id,
       insumo_id: novoIngrediente.value.insumo_id,
-      quantidade: novoIngrediente.value.quantidade
+      quantidade: novoIngrediente.value.quantidade,
     }
-    await api.post('/ingredientes', payload)
+    const { error } = await supabase.from('receitas').insert([payload])
+    if (error) throw error
+
     $q.notify({ type: 'positive', message: 'Adicionado!' })
     novoIngrediente.value = { insumo_id: null, quantidade: 0 }
     carregarIngredientesDaReceita()
   } catch (e) {
     $q.notify({ type: 'negative', message: e })
+  }
+}
+
+const removerIngrediente = async (id) => {
+  const { error } = await supabase.from('receitas').delete().eq('id', id)
+  if (!error) {
+    $q.notify({ type: 'positive', message: 'Removido com sucesso' })
+    carregarIngredientesDaReceita()
   }
 }
 

@@ -14,7 +14,7 @@
       flat bordered
       :loading="loading"
     >
-      <template v-slot:body-cell-preco="props">
+      <template v-slot:body-cell-mao_obra="props">
         <q-td :props="props" class="text-weight-bold">
           R$ {{ props.value.toFixed(2) }}
         </q-td>
@@ -37,9 +37,13 @@
         <q-card-section class="q-gutter-md">
           <q-input outlined v-model="form.nome" label="Nome do Produto (Ex: Bolo de Chocolate)" />
           <q-input
-            outlined v-model.number="form.preco_venda"
-            type="number" label="Preço de Venda Final"
+            outlined v-model.number="form.mao_obra"
+            type="number" label="Custo de Mão de Obra"
             prefix="R$"
+          />
+          <q-input
+            outlined v-model="form.fazer"
+            type="textarea" label="Modo de Preparo / Instruções"
           />
         </q-card-section>
 
@@ -54,7 +58,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { api } from 'boot/axios'
+import { supabase } from 'boot/supabase'
 import { useQuasar } from 'quasar'
 
 const $q = useQuasar()
@@ -63,20 +67,21 @@ const loading = ref(false)
 const modalAberto = ref(false)
 const salvando = ref(false)
 
-const form = ref({ nome: '', preco_venda: 0 })
+const form = ref({ nome: '', mao_obra: 0, fazer: '' })
 
 const columns = [
   { name: 'id', label: 'ID', field: 'id', align: 'left' },
   { name: 'nome', label: 'Nome do Produto', field: 'nome', align: 'left', sortable: true },
-  { name: 'preco', label: 'Preço de Venda', field: 'preco_venda', align: 'right', sortable: true },
+  { name: 'mao_obra', label: 'Mão de Obra', field: 'mao_obra', align: 'right', sortable: true },
+  { name: 'fazer', label: 'Modo de Fazer', field: 'fazer', align: 'left' },
   { name: 'acoes', label: 'Ações', align: 'center' }
 ]
 
 const carregarProdutos = async () => {
   loading.value = true
   try {
-    const { data } = await api.get('/produtos')
-    produtos.value = data
+    const { data } = await supabase.from('produtos').select('*')
+    produtos.value = data || []
   } catch (e) {
     $q.notify({ type: 'negative', message: e })
   } finally {
@@ -85,7 +90,7 @@ const carregarProdutos = async () => {
 }
 
 const abrirModal = () => {
-  form.value = { nome: '', preco_venda: 0 }
+  form.value = { nome: '', mao_obra: 0, fazer: '' }
   modalAberto.value = true
 }
 
@@ -93,7 +98,7 @@ const salvar = async () => {
   if (!form.value.nome) return
   salvando.value = true
   try {
-    await api.post('/produtos', form.value)
+    await supabase.from('produtos').insert([form.value])
     $q.notify({ type: 'positive', message: 'Produto cadastrado!' })
     modalAberto.value = false
     carregarProdutos()
@@ -101,6 +106,19 @@ const salvar = async () => {
     $q.notify({ type: 'negative', message: e })
   } finally {
     salvando.value = false
+  }
+}
+
+const excluir = async (id) => {
+  try {
+    loading.value = true
+    await supabase.from('produtos').delete().eq('id', id)
+    $q.notify({ type: 'positive', message: 'Produto excluído!' })
+    carregarProdutos()
+  } catch (e) {
+    $q.notify({ type: 'negative', message: e.message || e })
+  } finally {
+    loading.value = false
   }
 }
 

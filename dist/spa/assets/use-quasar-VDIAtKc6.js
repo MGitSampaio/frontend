@@ -1,0 +1,1 @@
+import{C as e}from"./create-D_B5iDTp.js";function t(){return e(`_q_`)}export{t};

@@ -14,7 +14,7 @@
       :loading="loading"
       :rows-per-page-options="[15]"
     >
-      <template v-slot:body-cell-preco="props">
+      <template v-slot:body-cell-valor="props">
         <q-td :props="props">
           R$ {{ props.value.toFixed(2) }}
         </q-td>
@@ -34,13 +34,17 @@
 
           <div class="row q-col-gutter-sm">
             <q-select
-              outlined v-model="form.unidade_medida"
+              outlined v-model="form.medida"
               :options="['kg', 'g', 'L', 'ml', 'un']"
-              label="Unidade" class="col-6"
+              label="Medida" class="col-4"
             />
             <q-input
-              outlined v-model.number="form.preco_unitario"
-              type="number" label="Preço Unitário" class="col-6"
+              outlined v-model.number="form.quantidade"
+              type="number" label="Quantidade (em estoque)" class="col-4"
+            />
+            <q-input
+              outlined v-model.number="form.valor"
+              type="number" label="Valor Total" class="col-4"
               prefix="R$"
             />
           </div>
@@ -57,7 +61,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { api } from 'boot/axios'
+import { supabase } from 'boot/supabase'
 import { useQuasar } from 'quasar'
 
 const $q = useQuasar()
@@ -68,22 +72,24 @@ const salvando = ref(false)
 
 const form = ref({
   nome: '',
-  unidade_medida: 'kg',
-  preco_unitario: 0
+  medida: 'kg',
+  quantidade: 0,
+  valor: 0
 })
 
 const columns = [
   { name: 'id', label: 'ID', field: 'id', align: 'left', sortable: true },
   { name: 'nome', label: 'Nome', field: 'nome', align: 'left', sortable: true },
-  { name: 'unidade', label: 'Unidade', field: 'unidade_medida', align: 'center' },
-  { name: 'preco', label: 'Preço/Unidade', field: 'preco_unitario', align: 'right' }
+  { name: 'medida', label: 'Medida', field: 'medida', align: 'center' },
+  { name: 'quantidade', label: 'Quantidade', field: 'quantidade', align: 'center' },
+  { name: 'valor', label: 'Valor', field: 'valor', align: 'right' }
 ]
 
 const carregarInsumos = async () => {
   loading.value = true
   try {
-    const { data } = await api.get('/insumos')
-    insumos.value = data
+    const { data } = await supabase.from('insumos').select('*')
+    insumos.value = data || []
   } catch (e) {
     $q.notify({ type: 'negative', message: e })
   } finally {
@@ -92,7 +98,7 @@ const carregarInsumos = async () => {
 }
 
 const abrirModal = () => {
-  form.value = { nome: '', unidade_medida: 'kg', preco_unitario: 0 }
+  form.value = { nome: '', medida: 'kg', quantidade: 0, valor: 0 }
   modalAberto.value = true
 }
 
@@ -101,7 +107,7 @@ const salvar = async () => {
 
   salvando.value = true
   try {
-    await api.post('/insumos', form.value)
+    await supabase.from('insumos').insert([form.value])
     $q.notify({ type: 'positive', message: 'Insumo salvo com sucesso!' })
     modalAberto.value = false
     carregarInsumos()

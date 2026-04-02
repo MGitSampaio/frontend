@@ -1,15 +1,22 @@
 const routes = [
   {
     path: '/',
+    component: () => import('layouts/PublicLayout.vue'),
+    children: [
+      { path: '', name: 'home',component: () => import('pages/IndexPage.vue') },
+      { path: 'login', name: 'login',component: () => import('pages/LoginPage.vue') },
+
+    ],
+  },
+  {
+    path: '/', // Vue Router 4 allows this as long as children don't conflict
     component: () => import('layouts/MainLayout.vue'),
     children: [
-      { path: '', component: () => import('pages/IndexPage.vue') },
-      { path: 'insumos', component: () => import('pages/InsumosPage.vue') },
-      { path: 'produtos', component: () => import('pages/ProdutosPage.vue') },
-      { path: 'receitas', component: () => import('pages/ReceitasPage.vue') },
-      { path: 'dashboard', component: () => import('pages/DashBoard.vue') },
-      { path: 'orcamento', component: () => import('pages/OrcamentoPage.vue') }
-
+      { path: '/produtos', name: 'produtos', component: () => import('pages/ProdutosPage.vue') },
+      { path: '/receitas', name: 'receitas', component: () => import('pages/ReceitasPage.vue') },
+      { path: '/dashboard', name: 'dashboard', component: () => import('pages/DashBoard.vue') },
+      { path: '/orcamento', name: 'orcamento', component: () => import('pages/OrcamentoPage.vue') },
+      { path: '/insumos', name: 'insumos', component: () => import('pages/InsumosPage.vue') },
     ],
   },
 

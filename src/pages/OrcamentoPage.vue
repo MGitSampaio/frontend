@@ -66,9 +66,7 @@
           :pagination="{ rowsPerPage: 0 }"
         >
           <template v-slot:body-cell-custo="props">
-            <q-td :props="props">
-              R$ {{ props.value.toFixed(2) }}
-            </q-td>
+            <q-td :props="props"> R$ {{ props.value.toFixed(2) }} </q-td>
           </template>
         </q-table>
 
@@ -87,7 +85,7 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { api } from 'boot/axios'
+import { supabase } from 'boot/supabase'
 
 const produtosOptions = ref([])
 const produtoSelecionado = ref(null)
@@ -96,8 +94,14 @@ const itensOrcamento = ref([])
 
 const columns = [
   { name: 'insumo', label: 'Material/Insumo', field: 'insumo', align: 'left' },
-  { name: 'necessario', label: 'Qtd Necessária', field: 'qtd_total_necessaria', align: 'center', format: (val, row) => `${val.toFixed(3)} ${row.unidade_medida}` },
-  { name: 'custo', label: 'Custo Estimado', field: 'custo_proporcional', align: 'right' }
+  {
+    name: 'necessario',
+    label: 'Qtd Necessária',
+    field: 'qtd_total_necessaria',
+    align: 'center',
+    format: (val, row) => `${val.toFixed(3)} ${row.unidade_medida}`,
+  },
+  { name: 'custo', label: 'Custo Estimado', field: 'custo_proporcional', align: 'right' },
 ]
 
 const totalCusto = computed(() => {
@@ -105,28 +109,53 @@ const totalCusto = computed(() => {
 })
 
 const gerarOrcamento = async () => {
-  const { data } = await api.get(`/orcamento/${produtoSelecionado.value.id}/${quantidadeDesejada.value}`)
-  itensOrcamento.value = data
+  const { data, error } = await supabase
+    .from('receitas')
+    .select('quantidade, insumo:insumos(nome, medida, valor)')
+    .eq('produto_id', produtoSelecionado.value.id)
+
+  if (error || !data) return
+
+  itensOrcamento.value = data.map((item) => {
+    const qtdTotal = item.quantidade * quantidadeDesejada.value
+    return {
+      insumo: item.insumo.nome,
+      unidade_medida: item.insumo.medida,
+      qtd_total_necessaria: qtdTotal,
+      custo_proporcional: qtdTotal * (item.insumo.valor || 0),
+    }
+  })
 }
 
-const imprimir = () => { window.print() }
+const imprimir = () => {
+  window.print()
+}
 
 onMounted(async () => {
-  const { data } = await api.get('/produtos')
-  produtosOptions.value = data
+  const { data } = await supabase.from('produtos').select('*')
+  produtosOptions.value = data || []
 })
 </script>
 
 <style lang="scss">
 // Estilo para a Impressão
 @media print {
-  .no-print { display: none !important; }
-  .q-page { padding: 0 !important; background: white !important; }
-  .print-content { border: none !important; box-shadow: none !important; width: 100%; }
+  .no-print {
+    display: none !important;
+  }
+  .q-page {
+    padding: 0 !important;
+    background: white !important;
+  }
+  .print-content {
+    border: none !important;
+    box-shadow: none !important;
+    width: 100%;
+  }
 
   .bg-emerald {
     background: #043927 !important;
-    print-color-adjust: exact;         /* Propriedade padrão primeiro */
+    print-color-adjust: exact; /* Propriedade padrão primeiro */
     -webkit-print-color-adjust: exact; /* Propriedade prefixada depois */
   }
 
@@ -136,5 +165,7 @@ onMounted(async () => {
     -webkit-print-color-adjust: exact;
   }
 }
-.font-serif { font-family: 'Playfair Display', serif; }
+.font-serif {
+  font-family: 'Playfair Display', serif;
+}
 </style>

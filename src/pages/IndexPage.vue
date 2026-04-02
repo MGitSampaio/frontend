@@ -8,16 +8,19 @@
             Donace: A Arte em cada Camada
           </h1>
           <p class="text-h6 q-mb-lg text-grey-4">
-            Transformamos ingredientes selecionados em experiências inesquecíveis.
-            Conheça nossa linha exclusiva de bolos gourmet.
+            Transformamos ingredientes selecionados em experiências inesquecíveis. Conheça nossa
+            linha exclusiva de bolos gourmet.
           </p>
-          <q-btn
-            label="Ver Catálogo"
-            color="gold"
-            text-color="dark"
-            size="lg"
-            class="q-px-xl text-weight-bold"
-          />
+          <div class="q-gutter-sm">
+            <q-btn
+              label="Ver Catálogo"
+              color="gold"
+              text-color="dark"
+              size="lg"
+              class="q-px-xl text-weight-bold"
+            />
+
+          </div>
         </div>
 
         <div class="col-12 col-md-6 text-center">
@@ -51,31 +54,43 @@
     <section class="q-pa-xl text-center bg-emerald-dark text-white">
       <h3 class="text-h3 font-serif">Pronta para saborear?</h3>
       <p class="q-mb-xl">Faça sua encomenda personalizada agora mesmo.</p>
-      <q-btn outline color="gold" label="Fale Conosco no WhatsApp" size="lg" icon="chat" />
+      <q-btn outline color="#B5BEA6" label="Fale Conosco no WhatsApp" size="lg" icon="chat" />
     </section>
   </q-page>
 </template>
 
 <script setup>
 const features = [
-  { icon: 'auto_awesome', title: 'Design Exclusivo', desc: 'Cada detalhe é pensado para ser uma obra de arte visual.' },
-  { icon: 'restaurant_menu', title: 'Ingredientes Premium', desc: 'Usamos apenas o melhor chocolate e frutas frescas.' },
-  { icon: 'favorite', title: 'Feito com Amor', desc: 'Produção artesanal com foco na perfeição do sabor.' }
+  {
+    icon: 'auto_awesome',
+    title: 'Design Exclusivo',
+    desc: 'Cada detalhe é pensado para ser uma obra de arte visual.',
+  },
+  {
+    icon: 'restaurant_menu',
+    title: 'Ingredientes Premium',
+    desc: 'Usamos apenas o melhor chocolate e frutas frescas.',
+  },
+  {
+    icon: 'favorite',
+    title: 'Feito com Amor',
+    desc: 'Produção artesanal com foco na perfeição do sabor.',
+  },
 ]
 </script>
 
 <style lang="scss">
 .bg-emerald {
-  background: linear-gradient(135deg, #043927 0%, #0a5c40 100%);
+  background: linear-gradient(135deg, #5e6048 0%, #b5bea6 100%);
 }
 .bg-emerald-dark {
-  background: #02261a;
+  background: #5e6048;
 }
 .text-gold {
-  color: #d4af37;
+  color: #8e3f58;
 }
 .bg-gold {
-  background: #d4af37;
+  background: #8e3f58;
 }
 .color-emerald {
   color: #043927;
@@ -84,7 +99,7 @@ const features = [
   font-family: 'Playfair Display', serif;
 }
 .hero-image {
-  border: 4px solid #d4af37;
+  border: 4px solid #8e3f58;
   max-width: 500px;
   transform: rotate(2deg);
   transition: transform 0.3s ease;
