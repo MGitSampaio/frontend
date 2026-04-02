@@ -1,0 +1,1 @@
+import{w as e}from"./index-CarWbfyQ.js";function t(e){return e}var n=t(()=>{if(typeof localStorage>`u`)return;let t=localStorage.getItem(`darkMode`);t!==null&&e.set(t===`true`)});export{n as default};
